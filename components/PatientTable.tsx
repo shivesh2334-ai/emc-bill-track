@@ -36,7 +36,7 @@ export default function PatientTable({ patients, onEdit, onDelete, onToggleSettl
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.ipNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.procedure.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.referredBy.toLowerCase().includes(searchTerm.toLowerCase());
+        (p.referredBy?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
       const matchesPayType = filterPayType === "All" || p.payType === filterPayType;
       const matchesSettled =
         filterSettled === "All" ||
@@ -54,7 +54,8 @@ export default function PatientTable({ patients, onEdit, onDelete, onToggleSettl
         return sortOrder === "asc" ? aVal - bVal : bVal - aVal;
       }
       if (typeof aVal === "boolean" && typeof bVal === "boolean") {
-        return sortOrder === "asc" ? (aVal === bVal ? 0 : aVal ? 1 : -1) : (aVal === bVal ? 0 : aVal ? -1 : 1);
+        if (aVal === bVal) return 0;
+        return sortOrder === "asc" ? (aVal ? 1 : -1) : (aVal ? -1 : 1);
       }
       return 0;
     });
@@ -180,7 +181,7 @@ export default function PatientTable({ patients, onEdit, onDelete, onToggleSettl
                     <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate" title={patient.procedure}>
                       {patient.procedure}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600 max-w-[120px] truncate" title={patient.referredBy}>
+                    <td className="px-4 py-3 text-sm text-gray-600 max-w-[120px] truncate" title={patient.referredBy || ""}>
                       {patient.referredBy || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold text-gray-800">{formatCurrency(patient.totalBill)}</td>

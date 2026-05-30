@@ -9,10 +9,11 @@ interface DashboardStatsProps {
 
 export default function DashboardStats({ patients }: DashboardStatsProps) {
   const totalPatients = patients.length;
-  const totalBillAmount = patients.reduce((sum, p) => sum + p.totalBill, 0);
-  const totalPayoutAmount = patients.reduce((sum, p) => sum + p.finalPayout, 0);
+  const totalBillAmount = patients.reduce((sum, p) => sum + (p.totalBill || 0), 0);
+  const totalPayoutAmount = patients.reduce((sum, p) => sum + (p.finalPayout || 0), 0);
   const settledCount = patients.filter((p) => p.isSettled).length;
   const pendingCount = totalPatients - settledCount;
+  
   const avgPayoutPercentage = totalBillAmount > 0
     ? Math.round((totalPayoutAmount / totalBillAmount) * 100 * 100) / 100
     : 0;

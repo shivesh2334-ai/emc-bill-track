@@ -9,7 +9,8 @@ export function getPatients(): Patient[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : [];
-  } catch {
+  } catch (error) {
+    console.error("Error parsing patient data:", error);
     return [];
   }
 }
@@ -24,30 +25,47 @@ export function savePatients(patients: Patient[]): void {
 }
 
 export function addPatient(patient: Patient): void {
-  const patients = getPatients();
-  patients.unshift(patient);
-  savePatients(patients);
+  try {
+    const patients = getPatients();
+    patients.unshift(patient);
+    savePatients(patients);
+  } catch (error) {
+    console.error("Error adding patient:", error);
+  }
 }
 
 export function updatePatient(updatedPatient: Patient): void {
-  const patients = getPatients();
-  const index = patients.findIndex((p) => p.id === updatedPatient.id);
-  if (index !== -1) {
-    patients[index] = updatedPatient;
-    savePatients(patients);
+  try {
+    const patients = getPatients();
+    const index = patients.findIndex((p) => p.id === updatedPatient.id);
+    if (index !== -1) {
+      patients[index] = updatedPatient;
+      savePatients(patients);
+    }
+  } catch (error) {
+    console.error("Error updating patient:", error);
   }
 }
 
 export function deletePatient(id: string): void {
-  const patients = getPatients();
-  const filtered = patients.filter((p) => p.id !== id);
-  savePatients(filtered);
+  try {
+    const patients = getPatients();
+    const filtered = patients.filter((p) => p.id !== id);
+    savePatients(filtered);
+  } catch (error) {
+    console.error("Error deleting patient:", error);
+  }
 }
 
 export function getPatientById(id: string): Patient | undefined {
-  return getPatients().find((p) => p.id === id);
+  try {
+    return getPatients().find((p) => p.id === id);
+  } catch (error) {
+    console.error("Error getting patient by id:", error);
+    return undefined;
+  }
 }
 
 export function generateId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+  return Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
 }

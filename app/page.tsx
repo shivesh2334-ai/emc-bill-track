@@ -67,12 +67,21 @@ export default function Home() {
       "Date of Payout", "Settled"
     ];
     const rows = patients.map((p) => [
-      p.ipNo, p.name, p.age, p.sex, p.dateOfAdmission, p.payType,
-      p.procedure, p.referredBy, p.totalBill, p.finalPayout, p.payoutPercentage,
-      p.dateOfPayout, p.isSettled ? "Yes" : "No"
+      escapeCSV(p.ipNo),
+      escapeCSV(p.name),
+      p.age,
+      p.sex,
+      p.dateOfAdmission,
+      p.payType,
+      escapeCSV(p.procedure),
+      escapeCSV(p.referredBy || ""),
+      p.totalBill,
+      p.finalPayout,
+      p.payoutPercentage,
+      p.dateOfPayout,
+      p.isSettled ? "Yes" : "No"
     ]);
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("
-");
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -80,6 +89,13 @@ export default function Home() {
     a.download = `patient_billing_records_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const escapeCSV = (value: string): string => {
+    if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+      return `"${value.replace(/"/g, '""')}"`;
+    }
+    return value;
   };
 
   const handleClearAll = () => {
