@@ -64,9 +64,17 @@ export default function PatientForm({ patient, onClose, onSave }: PatientFormPro
     if (!formData.age || parseInt(formData.age) <= 0) newErrors.age = "Valid age is required";
     if (!formData.dateOfAdmission) newErrors.dateOfAdmission = "Date of admission is required";
     if (!formData.procedure.trim()) newErrors.procedure = "Procedure is required";
-    if (!formData.totalBill || parseFloat(formData.totalBill) < 0) newErrors.totalBill = "Valid total bill is required";
-    if (!formData.finalPayout || parseFloat(formData.finalPayout) < 0) newErrors.finalPayout = "Valid final payout is required";
-    if (parseFloat(formData.finalPayout) > parseFloat(formData.totalBill)) {
+    
+    const totalBillNum = parseFloat(formData.totalBill);
+    const finalPayoutNum = parseFloat(formData.finalPayout);
+    
+    if (!formData.totalBill || isNaN(totalBillNum) || totalBillNum <= 0) {
+      newErrors.totalBill = "Valid total bill amount is required";
+    }
+    if (!formData.finalPayout || isNaN(finalPayoutNum) || finalPayoutNum < 0) {
+      newErrors.finalPayout = "Valid final payout amount is required";
+    }
+    if (!isNaN(totalBillNum) && !isNaN(finalPayoutNum) && finalPayoutNum > totalBillNum) {
       newErrors.finalPayout = "Payout cannot exceed total bill";
     }
     if (!formData.dateOfPayout) newErrors.dateOfPayout = "Date of payout is required";
